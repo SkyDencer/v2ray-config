@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-/* ===== v5 tokens: violet on deep space (dark) / soft neutral (light) ===== */
+/* ===== v6 tokens: violet on deep space (dark) / soft neutral (light) ===== */
 :root{
   --bg:#f6f6fb;--card:#ffffff;--card2:#f4f3fa;--line:#e5e3f0;--line2:#eeedf6;
   --ink:#1b1930;--mut:#63617c;--faint:#9492ab;
@@ -18,6 +18,9 @@
   --topbg:rgba(255,255,255,.86);
   --sh:0 1px 2px rgba(27,25,48,.05),0 8px 28px rgba(27,25,48,.07);
   --f:"Vazirmatn","Inter","Segoe UI",Tahoma,sans-serif;
+  /* motion tokens (wave 2) */
+  --dur-1:.15s;--dur-2:.25s;--dur-3:.45s;
+  --ease:cubic-bezier(.22,1,.36,1);
 }
 html[data-theme="dark"]{
   --bg:#0a0b12;--card:#12141f;--card2:#171a29;--line:#262a40;--line2:#1c2032;
@@ -237,6 +240,80 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:0 0 aut
 .bnav button.on{color:#fff;background:linear-gradient(135deg,var(--acc),#4f46e5);
   box-shadow:0 8px 20px var(--acc-soft);transform:translateY(-1px)}
 @media (max-width:420px){.bnav button{font-size:9px}}
+/* ===== beacon (wave M: exactly one glowing element at a time) ===== */
+.beacon{position:relative}
+.beacon::before{content:"";position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;
+  border:2px solid var(--acc);box-shadow:0 0 0 3px var(--acc-soft),0 0 18px var(--acc-soft);
+  animation:beaconPulse 2.4s var(--ease) infinite}
+@keyframes beaconPulse{0%,100%{opacity:.35}50%{opacity:1}}
+/* ===== top boot progress (wave 0) ===== */
+#bootBar{position:fixed;top:0;right:0;left:0;height:3px;z-index:99;background:transparent;pointer-events:none}
+#bootFill{height:100%;width:0%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .25s var(--ease),background .3s}
+#bootBar.fin #bootFill{background:linear-gradient(90deg,var(--ok),var(--ok));opacity:0;transition:width .2s,background .3s,opacity .6s .5s}
+/* ===== tab crossfade (wave 2) ===== */
+.sectionfade{animation:secIn var(--dur-1) var(--ease)}
+@keyframes secIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* ===== accordion height animation (wave 2) ===== */
+.sub .accwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dur-3) var(--ease)}
+.sub.open .accwrap{grid-template-rows:1fr}
+.sub .accinner{overflow:hidden}
+.sbody{border-top:0;padding:0 13px;background:transparent}
+.sub.open .sbody{border-top:1px solid var(--line2);padding:12px 13px;background:var(--card);border-radius:0 0 14px 14px}
+/* ===== live dot pulse (wave 2) ===== */
+@keyframes dotPulse{0%{box-shadow:0 0 0 0 var(--ok-soft)}100%{box-shadow:0 0 0 8px transparent}}
+.dotst.ok.pulse{animation:dotPulse 1.2s var(--ease) 2}
+/* ===== progress fill finish -> ok (wave 2) ===== */
+.pfill.fin{background:linear-gradient(90deg,var(--ok),var(--ok))}
+/* ===== results bar + filter chips (waves M+1) ===== */
+.rbar{display:none;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:9px 11px;
+  border:1px solid var(--line2);border-radius:13px;background:var(--card)}
+.rbar.on{display:flex}
+.rbar .rcnt{font-size:12px;font-weight:900;color:var(--ok)}
+.rbar .rlink{font-size:11.5px;font-weight:700;color:var(--acc);background:none;border:0;cursor:pointer;font-family:inherit;padding:6px 4px;min-height:34px}
+.rbar .rlink:hover{text-decoration:underline}
+.fchips{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0 2px}
+.fchip{border:1px solid var(--line2);background:var(--card2);color:var(--mut);border-radius:99px;padding:5px 11px;
+  font-size:11px;font-weight:800;cursor:pointer;min-height:34px;font-family:inherit;transition:all var(--dur-1) var(--ease)}
+.fchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.fchip .fn{color:var(--faint);font-weight:900;margin-inline-start:4px}
+.fchip.on .fn{color:rgba(255,255,255,.8)}
+/* ===== mobile sheet (modal as bottom sheet <720px, waves M+1) ===== */
+@media (max-width:719px){
+  .mback{align-items:flex-end;padding:0}
+  .mcard{max-width:none;border-radius:22px 22px 0 0;max-height:72dvh;animation:sheetIn var(--dur-2) var(--ease)}
+  @keyframes sheetIn{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+  .mcard .shandle{display:block}
+  .mrows{max-height:46dvh}
+}
+.shandle{display:none;width:44px;height:5px;border-radius:99px;background:var(--line);margin:10px auto 0}
+/* modal close animation (wave 1) */
+.mcard.closing{animation:cardOut .2s var(--ease) forwards}
+@keyframes cardOut{to{opacity:0;transform:scale(.96)}}
+@media (max-width:719px){.mcard.closing{animation:sheetOut .2s var(--ease) forwards}@keyframes sheetOut{to{opacity:0;transform:translateY(40px)}}}
+/* ===== recommended badge (wave 3) ===== */
+.rec{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;color:var(--ok);
+  background:var(--ok-soft);border-radius:8px;padding:3px 9px;margin:6px 0 2px}
+/* ===== stat strip (wave 3) ===== */
+.strip{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.strip .scard{flex:1;min-width:130px;border:1px solid var(--line2);border-radius:14px;background:var(--card2);padding:11px 12px}
+.strip .scard b{display:block;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+.strip .scard span{font-size:10.5px;color:var(--mut)}
+/* ===== pipeline card (wave 3) ===== */
+.pipe{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.pstep{border:1px solid var(--line2);border-radius:13px;background:var(--card2);padding:11px}
+.pstep b{color:var(--acc);font-size:12px}
+.pstep .pt{font-weight:900;font-size:12.5px;margin:2px 0}
+.pstep .pd{font-size:10.5px;color:var(--mut);line-height:1.8}
+@media (max-width:560px){.pipe{grid-template-columns:1fr}}
+/* ===== device chips (wave 3) ===== */
+.devrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.devb{border:1px solid var(--line2);background:var(--card2);color:var(--mut);border-radius:11px;padding:8px 14px;
+  font-size:12px;font-weight:800;cursor:pointer;min-height:40px;font-family:inherit;transition:all var(--dur-1) var(--ease)}
+.devb.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 5px 14px var(--acc-soft)}
+/* ===== boot error card (wave 0) ===== */
+.booterr{border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:14px;margin:10px 0;display:none}
+.booterr.on{display:block}
+.booterr p{margin:0 0 10px;font-size:12.5px;color:var(--mut)}
 /* ===== misc ===== */
 .sel{appearance:none;-webkit-appearance:none;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);
   background:var(--card2) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="%23888" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>') no-repeat;
@@ -244,10 +321,11 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:0 0 aut
   padding:10px 14px 10px 34px;min-height:44px;cursor:pointer}
 .fadeio{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
 .fadeio.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.sub,.app,.hcard,.pcard,.feedrow,.hero,.card{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.sub,.app,.hcard,.pcard,.feedrow,.hero,.card{opacity:1;transform:none}.beacon::before{animation:none;opacity:1}}
 </style>
 </head>
 <body>
+<div id="bootBar"><div id="bootFill"></div></div>
 <canvas id="scene"></canvas>
 <div class="orb a"></div><div class="orb b"></div>
 
@@ -275,7 +353,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:0 0 aut
             <span class="st"><b>۲</b><span data-i="h4">انتخاب سبز‌ها</span></span>
             <span class="st"><b>۳</b><span data-i="h5">کپی و ایمپورت</span></span>
           </div>
-          <div class="hcta"><button class="btn primary sm" id="heroGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span data-i="h6">شروع تست زنده</span></button></div>
+          <div class="hcta"><button class="btn primary sm beacon" id="heroGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span data-i="h6">شروع تست زنده</span></button></div>
         </div>
       </div>
       <button class="iconbtn hx" id="heroX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -284,15 +362,16 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:0 0 aut
     <div class="card">
       <h2 data-i="s1">سابسکریپشن‌ها</h2>
       <p class="hint" data-i="s2">روی هر ساب بزن تا کانفیگ‌هاش باز بشه · «تست» نمونه‌ای از سرورهاش رو پینگ می‌کنه و زنده‌ها سبز می‌شن</p>
-      <div class="prog" id="allProg">
-        <div class="ptrack"><div class="pfill" id="allFill"></div></div>
-        <div class="plbl"><span id="allTxt">آماده</span><span id="allPct">۰٪</span></div>
+      <div class="booterr" id="bootErr">
+        <p data-i="bootErr">مشکل در لود داده</p>
+        <button class="btn sm primary" id="retryBoot" data-i="retry">دوباره تلاش</button>
       </div>
-      <button class="btn primary" id="runAll" disabled style="width:100%;margin-top:12px">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
-        <span data-i="s3">تست زنده‌ی همه‌ی سابات</span>
-      </button>
       <div id="subList" style="margin-top:12px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+        <button class="btn sm ghost" id="runAll" disabled style="flex:0"><span data-i="s3">تست زنده‌ی همه‌ی سابات</span></button>
+        <button class="btn sm" id="myCopy" disabled style="flex:1" title=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M14 3v5h5"/></svg><span data-i="mycopy">کپی با قبلی‌ها</span></button>
+        <span class="hint dim" id="myCnt"></span>
+      </div>
     </div>
 
     <div class="card" id="feedCard">
@@ -305,8 +384,36 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:0 0 aut
   <!-- ===== HELP ===== -->
   <section id="sec-help" style="display:none">
     <div class="card">
+      <div class="strip" id="statStrip"></div>
+      <div class="card" style="margin:0 0 12px;padding:13px 14px">
+        <h2 style="font-size:13.5px" data-i="dev1">دستگاهت چیه؟</h2>
+        <div class="devrow" id="devRow">
+          <button class="devb" data-dev="android" data-i="devA">Android</button>
+          <button class="devb" data-dev="ios" data-i="devI">iOS</button>
+          <button class="devb" data-dev="windows" data-i="devW">Windows</button>
+          <button class="devb" data-dev="mac" data-i="devM">macOS</button>
+          <button class="devb" data-dev="linux" data-i="devL">Linux</button>
+        </div>
+        <div id="devRec" style="display:none">
+          <div class="rec">★ <span data-i="devRec">پیشنهاد برای دستگاه شما</span></div>
+          <div class="hcard" id="devCard" style="opacity:1;transform:none"></div>
+        </div>
+      </div>
       <h2 data-i="p1">راهنمای نصب و استفاده</h2>
       <p class="hint" data-i="p2">هر کلاینت یک کارت دارد: نصب، ایمپورت، تست، پراکسی تلگرام</p>
+      <div class="card" style="margin:10px 0;padding:13px 14px">
+        <h2 style="font-size:13.5px" data-i="hw1">چطور کار می‌کنم</h2>
+        <div class="pipe">
+          <div class="pstep"><b>۱</b><div class="pt" data-i="hw1a">جمع‌آوری</div><div class="pd" data-i="hw1b">از منابع عمومی: کانال‌های تلگرام + ریپوهای GitHub + گروه‌های محلی، بدون توکن و لاگین</div></div>
+          <div class="pstep"><b>۲</b><div class="pt" data-i="hw2a">تست زنده</div><div class="pd" data-i="hw2b">پینگ مرورگری (DNS + پورت ۴۴۳/۸۰) روی نمونه‌ی هر ساب، بدون کلاینت</div></div>
+          <div class="pstep"><b>۳</b><div class="pt" data-i="hw3a">رتبه‌بندی و پیشنهاد</div><div class="pd" data-i="hw3b">زنده‌ها بر اساس latency سورت می‌شن؛ ۱۰ برتر پیشنهاد می‌شه، نه هزارتاشون</div></div>
+        </div>
+      </div>
+      <div class="card" style="margin:0;padding:13px 14px">
+        <h2 style="font-size:13.5px" data-i="imp1">ایمپورت بدون از دست دادن</h2>
+        <p class="hint" data-i="imp2">v2rayN موقع ایمپورت، سرور تکراری (host:port) رو جایگزین می‌کنه و خودکارتی گروه ساب کل لیست رو عوض می‌کنه → «کپی با قبلی‌ها» انتخاب‌هایت رو با کانفیگ جدید ترکیب می‌کنه تا هیچ‌چیز پاک نشه.</p>
+        <button class="btn sm" id="myCopy2" data-i="mycopy" style="margin-top:9px">کپی با قبلی‌ها</button>
+      </div>
       <div style="margin-top:12px" id="helpList"></div>
     </div>
   </section>
@@ -333,12 +440,24 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:0 0 aut
     <div class="card">
       <h2 data-i="x1">پراکسی برای تلگرام</h2>
       <p class="hint" data-i="x2">یک کانفیگ زنده را انتخاب کن · «ارسال به تلگرام» تنظیمات Socks5 را به‌صورت مستقیم به تلگرام می‌فرستد</p>
+      <div id="proxyEmpty" style="display:none">
+        <div class="pipe" style="margin:12px 0">
+          <div class="pstep"><b>۱</b><div class="pt" data-i="pe1">تست کن</div><div class="pd" data-i="pe1d">روی «تست سریع» بزن — ۱۵ نمونه از اولین ساب پینگ می‌شن</div></div>
+          <div class="pstep"><b>۲</b><div class="pt" data-i="pe2">کپی تنظیمات</div><div class="pd" data-i="pe2d">بلوک Socks5 رو کپی کن؛ دقیقاً همین‌ها می‌ره تلگرام</div></div>
+        </div>
+        <button class="btn primary sm" id="quickTest" style="margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span data-i="quick">تست سریع برای من</span></button>
+      </div>
       <div id="proxyList" style="margin-top:12px"></div>
       <div class="card" style="margin:12px 0 0">
         <p class="hint" data-i="x3" style="font-size:12.5px">
           پراکسی تلگرام از طریق <b>کلاینت محلی</b> (Hiddify یا v2rayN روی همون دستگاه) کار می‌کند:
           ۱) کانفیگ را ایمپورت و فعال کن (پورت محلی ۱۰۸۰) · ۲) «کپی تنظیمات» → تلگرام → Settings → Proxy → Socks5.
         </p>
+        <div class="card" id="tgBlock" style="margin:10px 0 0;padding:11px 12px;display:none">
+          <p class="hint dim" data-i="tgb" style="margin:0 0 7px">بلوک آماده‌ی کپی (Socks5):</p>
+          <pre class="mono" id="tgBlockPre" style="background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:10px;margin:0;font-size:11px;white-space:pre-wrap"></pre>
+          <button class="btn sm" id="tgBlockCopy" data-i="tgc" style="margin-top:8px">کپی تنظیمات Socks5</button>
+        </div>
       </div>
     </div>
   </section>
@@ -347,7 +466,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:0 0 aut
   <section id="sec-about" style="display:none">
     <div class="card">
       <div class="about">
-        <div class="avatar">D</div>
+        <div class="avatar">S</div>
         <div>
           <h2 style="margin:0" data-i="o1">دسترسی به من</h2>
           <p class="hint" data-i="o2">سازنده‌ی این صفحه و آرشیو کانفیگ‌ها. اگه پیشنهاد، باگ یا کانفیگ خوب داری، پیام بده.</p>
@@ -365,17 +484,19 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);flex:0 0 aut
 
 <!-- ===== modal ===== -->
 <div class="mback" id="modal">
-  <div class="mcard">
+  <div class="mcard" id="mcard">
+    <div class="shandle"></div>
     <div class="mhead">
       <div><h3 data-i="m1">بهترین کانفیگ‌های زنده</h3><p data-i="m2">کلیک روی هر ردیف = کپی · چک‌باکس = کپی چندتایی</p></div>
-      <button class="iconbtn" id="mX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="fchip" id="mSelAll" data-i="mAll">همه / هیچ</button>
+        <button class="iconbtn" id="mX"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
     </div>
     <div class="mrows" id="mRows"></div>
     <div class="mfoot">
-      <button class="btn gold sm" id="mCopyTop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i="m3">کپی ۱۰ برتر</span></button>
-      <button class="btn sm" id="mCopyAll" data-i="m4">کپی همه‌ی زنده‌ها</button>
-      <button class="btn sm" id="mShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span data-i="m5">ارسال به اپ</span></button>
-      <button class="btn sm" id="mClose" data-i="m6">بستن</button>
+      <button class="btn gold sm" id="mCopyTop" style="flex:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i="m3">کپی انتخاب‌شده‌ها</span></button>
+      <button class="btn sm" id="mAll2" data-i="m4" style="flex:1">کپی همه‌ی زنده‌ها</button>
     </div>
   </div>
 </div>
@@ -430,7 +551,33 @@ var I18N={
   ghLabel:"گیت‌هاب",tgLabel:"تلگرام",tgUser:"skydencer",
   hInstall:"نصب",hImport:"ایمپورت",hTest:"تست",hTg:"پراکسی تلگرام",
   i1:"ایجنت‌سازی AI و اتوماسیون پژوهش",i2:"ابزارهای پروکسی و V2Ray",i3:"NLP فارسی (املا و زیرنویس)",
-  i4:"ابزارهای کدنویسی و CLI",i5:"وب‌اپ (Vue / Angular)",i6:"مدیریت دانش (Obsidian)"},
+  i4:"ابزارهای کدنویسی و CLI",i5:"وب‌اپ (Vue / Angular)",i6:"مدیریت دانش (Obsidian)",
+  /* v6 */
+  bootErr:"مشکل در لود داده — شبکه رو چک کن و دوباره امتحان کن.",retry:"دوباره تلاش",
+  mycopy:"کپی با قبلی‌ها",mycopyHint:"انتخاب‌های ذخیره‌شده رو با کانفیگ جدید ترکیب می‌کنه (dedup) تا توی کلاینت پاک نشن.",
+  mycnt:"{n} کانفیگ ذخیره",mystore:"انتخاب‌هایت با timestamp توی همین مرورگر ذخیره می‌شه — «کپی با قبلی‌ها» = favorites ∪ جدید (جدیدتر برنده)",
+  mAll:"همه / هیچ",selN:"{n} انتخاب",
+  copy10:"کپی ۱۰ برتر",showAll:"نمایش همه",copyAllTxt:"همه رو کپی",
+  fAll:"همه",fLive:"زنده",fDead:"مرده",fUn:"بررسی‌نشده",
+  resHint:"قدم بعد: کپی و ایمپورت توی کلاینت",resHintEn:"",
+  copyFail:"کپی نشد — متن رو دستی انتخاب کن",manualCopy:"کپی دستی",
+  dev1:"دستگاهت چیه؟",devA:"Android",devI:"iOS",devW:"Windows",devM:"macOS",devL:"Linux",
+  devRec:"پیشنهاد برای دستگاه شما",
+  hw1:"چطور کار می‌کنم",hw1a:"جمع‌آوری",hw1b:"از منابع عمومی: کانال‌های تلگرام + ریپوهای GitHub + گروه‌های محلی، بدون توکن و لاگین",
+  hw2a:"تست زنده",hw2b:"پینگ مرورگری (DNS + پورت ۴۴۳/۸۰) روی نمونه‌ی هر ساب، بدون کلاینت",
+  hw3a:"رتبه‌بندی و پیشنهاد",hw3b:"زنده‌ها بر اساس latency سورت می‌شن؛ ۱۰ برتر پیشنهاد می‌شه، نه هزارتاشون",
+  imp1:"ایمپورت بدون از دست دادن",
+  imp2:"v2rayN موقع ایمپورت، سرور تکراری (host:port) رو جایگزین می‌کنه و خودکارتی گروه ساب کل لیست رو عوض می‌کنه → «کپی با قبلی‌ها» انتخاب‌هایت رو با کانفیگ جدید ترکیب می‌کنه تا هیچ‌چیز پاک نشه.",
+  statCfgs:"کانفیگ در آرشیو",statSrcs:"منبع عمومی",statProto:"پروتکل",statFresh:"آخرین بروزرسانی",
+  heroStat:"{n} کانفیگ از {s} منبع عمومی · بهترین‌ها رو پیشنهاد می‌کنم",
+  pe1:"تست کن",pe1d:"روی «تست سریع» بزن — ۱۵ نمونه از اولین ساب پینگ می‌شن",
+  pe2:"کپی تنظیمات",pe2d:"بلوک Socks5 رو کپی کن؛ دقیقاً همین‌ها می‌ره تلگرام",
+  quick:"تست سریع برای من",tgb:"بلوک آماده‌ی کپی (Socks5):",tgc:"کپی تنظیمات Socks5",
+  cpcfg:"کپی کانفیگ",cptg:"کپی تنظیمات TG",openTg:"باز کردن تلگرام",
+  copyWith:"کپی با قبلی‌ها ({n})",
+  recFor:"پیشنهاد برای دستگاه شما",appSite:"سایت / ریلیز",appDl:"دانلود",
+  heroLine:"۳ قدم: تست ← انتخاب ← کپی",
+  myhint:"نکته: «کپی با قبلی‌ها» زیر لیست سابات — favorites ∪ جدید بدون تکرار."},
  en:{t1:"V2Ray Config",t2:"Live test, pick & copy the best configs",t3:"Loading…",t4:"EN",
   h1:"Welcome to V2Ray Config",h2:"3 steps to a live config: open a sub, press Test, copy the green ones and import in your client.",
   h3:"Live test",h4:"Pick the greens",h5:"Copy & import",h6:"Start live test",
@@ -466,10 +613,37 @@ var I18N={
   ghLabel:"GitHub",tgLabel:"Telegram",tgUser:"skydencer",
   hInstall:"Install",hImport:"Import",hTest:"Test",hTg:"TG proxy",
   i1:"AI agents & research automation",i2:"Proxy tools & V2Ray",i3:"Persian NLP (spelling & subtitles)",
-  i4:"Coding tools & CLI",i5:"Web apps (Vue / Angular)",i6:"Knowledge management (Obsidian)"}
+  i4:"Coding tools & CLI",i5:"Web apps (Vue / Angular)",i6:"Knowledge management (Obsidian)",
+  /* v6 */
+  bootErr:"Problem loading data — check your network and try again.",retry:"Try again",
+  mycopy:"Copy with previous",mycopyHint:"Merges your saved picks with new configs (dedup) so nothing gets wiped in the client.",
+  mycnt:"{n} saved configs",mystore:"Your picks are saved with a timestamp in this browser — “Copy with previous” = favorites ∪ new (newer wins)",
+  mAll:"All / none",selN:"{n} selected",
+  copy10:"Copy top 10",showAll:"Show all",copyAllTxt:"Copy all",
+  fAll:"All",fLive:"Live",fDead:"Dead",fUn:"Untested",
+  resHint:"Next: copy & import into your client",resHintEn:"",
+  copyFail:"Copy failed — select the text manually",manualCopy:"Copy manually",
+  dev1:"What's your device?",devA:"Android",devI:"iOS",devW:"Windows",devM:"macOS",devL:"Linux",
+  devRec:"Recommended for your device",
+  hw1:"How it works",hw1a:"Collection",hw1b:"From public sources: Telegram channels + GitHub repos + local groups, no token or login",
+  hw2a:"Live test",hw2b:"Browser ping (DNS + port 443/80) on a sample of each sub, no client needed",
+  hw3a:"Rank & suggest",hw3b:"Live ones are sorted by latency; top 10 suggested, not all thousands",
+  imp1:"Import without losing anything",
+  imp2:"v2rayN replaces duplicate servers (host:port) on import and sub-group auto-refresh can replace the whole list → “Copy with previous” merges your picks with new configs so nothing gets wiped.",
+  statCfgs:"configs in archive",statSrcs:"public sources",statProto:"protocols",statFresh:"last updated",
+  heroStat:"{n} configs from {s} public sources · suggesting the best ones",
+  pe1:"Test",pe1d:"Press “Quick test” — 15 samples of the first sub get pinged",
+  pe2:"Copy settings",pe2d:"Copy the Socks5 block; exactly these go to Telegram",
+  quick:"Quick test for me",tgb:"Ready-to-copy block (Socks5):",tgc:"Copy Socks5 settings",
+  cpcfg:"Copy config",cptg:"Copy TG settings",openTg:"Open Telegram",
+  copyWith:"Copy with previous ({n})",
+  recFor:"Recommended for your device",appSite:"Site / releases",appDl:"Download",
+  heroLine:"3 steps: test ← pick ← copy",
+  myhint:"Note: “Copy with previous” below the sub list — favorites ∪ new, deduped."},
 };
 var LANG=localStorage.getItem("v2cfg_lang")||(((navigator.languages&&navigator.languages[0])||navigator.language||"en").indexOf("fa")===0?"fa":"en");
-function T(k,p){var s=(I18N[LANG]&&I18N[LANG][k])||I18N.fa[k]||"";if(p)s=s.replace(/\{(\w)\}/g,function(_,w){return p[w];});return s;}
+var _missingI18n=[];
+function T(k,p){var s=(I18N[LANG]&&I18N[LANG][k])||(I18N.en&&I18N.en[k])||(I18N.fa&&I18N.fa[k])||"";if(I18N.en&&I18N.en[k]==null&&k!=="resHintEn"&&_missingI18n.indexOf(k)<0){_missingI18n.push(k);console.warn("[v2ray-config] i18n key missing in en:",k);}if(p)s=s.replace(/\{(\w)\}/g,function(_,w){return p[w];});return s;}
 /* ===== state & utils ===== */
 var S={subs:[],meta:[],repoLinks:[],sub:{},sel:new Set(),modalPool:[]};
 function $(id){return document.getElementById(id);}
@@ -477,18 +651,27 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function faNum(n){return String(n).toLocaleString(LANG==="fa"?"fa-IR":"en");}
 function isMasked(u){return u.indexOf("TOKEN-MASKED")>=0;}
 var tOut;
-function toast(html){var t=$("toast");t.innerHTML=html;t.classList.add("on");clearTimeout(tOut);tOut=setTimeout(function(){t.classList.remove("on");},7000);}
+function toast(html,icon){var t=$("toast");t.innerHTML=(icon?'<span style="display:inline-block;width:16px;height:16px;margin-inline-end:7px;color:var(--gold)">⚠</span>':"")+html;t.classList.add("on");clearTimeout(tOut);tOut=setTimeout(function(){t.classList.remove("on");},7000);}
+/* ===== beacon system (wave M): exactly one glowing element ===== */
+var _beaconEl=null;
+function setBeacon(el){
+  if(_beaconEl===el)return;
+  if(_beaconEl)_beaconEl.classList.remove("beacon");
+  _beaconEl=el;
+  if(el)el.classList.add("beacon");
+}
+function copyFailToast(){toast(T("copyFail"),true);}
 function copyText(text){
   var ok=function(){toast("<b>"+T("copied")+"</b>");};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(text).then(ok).catch(function(){fb();});else fb();
   function fb(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
-    document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand("copy");ok();}catch(e){alert("Copy failed — select the text manually");}document.body.removeChild(ta);}
+    document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand("copy");ok();}catch(e){copyFailToast();}document.body.removeChild(ta);}
 }
 function copySubUrl(url){
   var ok=function(){toast("<b>"+T("subcopied")+"</b>");};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(url).then(ok).catch(function(){fb();});else fb();
   function fb(){var ta=document.createElement("textarea");ta.value=url;ta.style.position="fixed";ta.style.opacity="0";
-    document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand("copy");ok();}catch(e){alert("Copy failed");}document.body.removeChild(ta);}
+    document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand("copy");ok();}catch(e){copyFailToast();}document.body.removeChild(ta);}
 }
 function copyLinks(ls){if(!ls||!ls.length){toast(T("copyHint"));return;}copyText(ls.join("\n"));}
 function shareLinks(ls){
@@ -627,45 +810,76 @@ function applyI18n(){
   renderSubs(true);renderApps();renderProxy();renderHelp();renderAbout();
 }
 $("langBtn").onclick=function(){LANG=(LANG==="fa"?"en":"fa");localStorage.setItem("v2cfg_lang",LANG);applyI18n();};
-/* ===== bottom nav ===== */
+/* ===== bottom nav (wave 2: crossfade on section switch) ===== */
 document.querySelectorAll(".bnav button").forEach(function(b){
   b.onclick=function(){
     document.querySelectorAll(".bnav button").forEach(function(x){x.classList.remove("on");});
     b.classList.add("on");
     var g=b.dataset.g;
-    ["home","help","apps","proxy","about"].forEach(function(id){$("sec-"+id).style.display=(id===g?"block":"none");});
+    ["home","help","apps","proxy","about"].forEach(function(id){
+      var el=$("sec-"+id);
+      if(id===g){
+        el.style.display="block";
+        el.classList.remove("sectionfade");void el.offsetWidth;el.classList.add("sectionfade");
+      }else el.style.display="none";
+    });
+    setBeacon(null);
     window.scrollTo(0,0);
   };
 });
-/* ===== boot (with skeletons) ===== */
+/* ===== boot (wave 0: top progress + fast-path skeleton + crossfade + error card) ===== */
 function subSkeletons(){
   var box=$("subList");
-  box.innerHTML=Array(5).fill(0).map(function(_,i){
+  box.innerHTML=Array(3).fill(0).map(function(_,i){
     return '<div class="skel" style="animation-delay:'+(i*120)+'ms"><div class="sl w60"></div><div class="sl w80"></div></div>';
   }).join("");
 }
-function feedSkeleton(){$("feedList").innerHTML='<div class="skelrow"><span class="sl"></span><span class="sl w40" style="flex:0 0 80px"></span></div>';}
-function proxySkeleton(){$("proxyList").innerHTML='<div class="skelrow"><span class="sl"></span><span class="sl w40" style="flex:0 0 90px"></span><span class="sl w60" style="flex:0 0 120px"></span></div><div class="skelrow" style="animation-delay:.15s"><span class="sl"></span><span class="sl w40" style="flex:0 0 90px"></span><span class="sl w60" style="flex:0 0 120px"></span></div>';}
+function feedSkeleton(){$("feedList").innerHTML='<div class="skelrow"><span class="sl"></span><span class="sl w40" style="flex:0 0 80px"></span></div>';
+  $("feedList").classList.add("fadeio");}
+function proxySkeleton(){$("proxyList").innerHTML='<div class="skelrow"><span class="sl"></span><span class="sl w40" style="flex:0 0 90px"></span><span class="sl w60" style="flex:0 0 120px"></span></div><div class="skelrow" style="animation-delay:.15s"><span class="sl"></span><span class="sl w40" style="flex:0 0 90px"></span><span class="sl w60" style="flex:0 0 120px"></span></div>';
+  $("proxyList").classList.add("fadeio");}
+var _bootDone=false;
 function boot(){
+  _bootDone=false;
+  var t0=performance.now();
   subSkeletons();feedSkeleton();proxySkeleton();
+  var fill=$("bootFill");fill.style.width="20%";
   Promise.all([
-    fetch("subs/subscriptions.txt",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("subs");return r.text();}),
-    fetch("subs/subs.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("meta");return r.json();}),
-    fetch("share-links/all.txt",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("links");return r.text();})
+    fetch("subs/subscriptions.txt",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("subs");return r.text();}).then(function(x){fill.style.width="45%";return x;}),
+    fetch("subs/subs.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("meta");return r.json();}).then(function(x){fill.style.width="70%";return x;}),
+    fetch("share-links/all.txt",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("links");return r.text();}).then(function(x){fill.style.width="95%";return x;})
   ]).then(function(x){
+    _bootDone=true;
     S.subs=x[0].split("\n").map(function(s){return s.trim();}).filter(function(s){return s&&/^https?:/.test(s);});
     S.meta=x[1];
     S.repoLinks=x[2].split("\n").filter(Boolean);
+    /* fast path: skip skeleton if data arrived fast (<350ms) */
+    var fast=(performance.now()-t0)<350;
+    if(!fast){
+      /* crossfade skeleton -> content */
+      var sl=$("subList");
+      sl.querySelectorAll(".skel").forEach(function(sk){
+        sk.style.transition="opacity .2s";sk.style.opacity="0";
+        setTimeout(function(){sk.remove();},200);
+      });
+    }
     renderSubs();
+    renderStatStrip();
     $("liveChip").className="chip ok";$("liveChip").innerHTML='<span class="dot"></span><span>'+T("liveok")+'</span>';
     $("runAll").disabled=false;
+    refreshMyConfigUI();
+    fill.style.width="100%";
+    var bar=$("bootBar");bar.classList.add("fin");
+    setTimeout(function(){bar.classList.remove("fin");fill.style.width="0%";fill.style.transition="width .2s";},1500);
+    setBeacon($("heroGo")&&$("hero").style.display!=="none"?$("heroGo"):document.querySelector("#ts0"));
     applyI18n();
   }).catch(function(e){
+    var err=$("bootErr");if(err)err.classList.add("on");
     $("liveChip").innerHTML='<span class="dot"></span><span>'+(LANG==="fa"?"خطای لود":"Load error")+'</span>';
-    $("subList").innerHTML='<p class="hint" style="padding:8px">'+esc((LANG==="fa"?"لود داده با مشکل (":"Data load error (")+e.message+")")+'</p>';
-    proxySkeleton();
+    $("subList").innerHTML='<div class="hint dim" style="padding:8px">'+T("bootErr")+'</div>';
   });
 }
+$("retryBoot").onclick=function(){$("bootErr").classList.remove("on");boot();};
 /* ===== meta helper ===== */
 function metaFor(url){
   for(var i=0;i<S.meta.length;i++){var s=S.meta[i];
@@ -691,19 +905,18 @@ function renderSubs(keep){
         '<div class="shead">'+
         '<div class="sgrow"><div class="sname">'+(masked?T("masked"):esc(meta.name||T("subn",{n:faNum(idx+1)})))+'</div>'+
         '<div class="smeta">'+(masked?'<span class="hint dim">'+T("maskedNote")+'</span>':
-          '<span class="hint dim">'+(url.match(/barry-far/)?"barry-far · GitHub":"atrvatam")+'</span>')+'</div></div>'+
-        '<button class="iconbtn" id="cs'+idx+'" title="'+T("copysub")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'+
-        '<button class="btn sm primary" id="ts'+idx+'">'+T("open")+'</button>'+
+          '<span class="hint dim">'+(url.match(/barry-far/)?"barry-far · GitHub":"atrvatam · api")+'</span>')+'</div></div>'+
+        '<button class="btn sm primary" id="ts'+idx+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span>'+T("test")+'</span></button>'+
         '<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span>'+
-        '</div><div class="sbody" id="sb'+idx+'"></div>';
+        '</div>'+
+        '<div class="accwrap"><div class="accinner"><div class="sbody" id="sb'+idx+'"></div></div></div>';
       box.appendChild(d);
       d.querySelector(".shead").onclick=function(ev){
         if(ev.target.closest("button"))return;
         d.classList.toggle("open");
         if(d.classList.contains("open")&&!masked)loadSub(idx);
       };
-      $("ts"+idx).onclick=function(ev){ev.stopPropagation();d.classList.add("open");if(!masked)loadSub(idx);};
-      $("cs"+idx).onclick=function(ev){ev.stopPropagation();copySubUrl(url);};
+      $("ts"+idx).onclick=function(ev){ev.stopPropagation();testSub(idx);};
     });
   }
 }
@@ -749,18 +962,28 @@ function chipEl(idx){
 }
 function renderSubBody(idx,eps){
   var body=$("sb"+idx);body.innerHTML="";
+  var url=S.subs[idx];
   var wrap=document.createElement("div");
+  var isMask=isMasked(url);
   wrap.innerHTML=
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'+
-    '<button class="btn sm primary" data-a="testall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span>'+T("testall")+'</span></button>'+
-    '<select class="sel" id="samp'+idx+'"><option value="15">'+T("samp15")+'</option><option value="30" selected>'+T("samp30")+'</option><option value="60">'+T("samp60")+'</option><option value="all">'+T("sampAll")+'</option></select>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'+
+    '<button class="btn sm primary" data-a="testall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:13px;height:13px"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span>'+T("testall")+'</span></button>'+
+    '<select class="sel" id="samp'+idx+'" style="min-height:38px;padding:7px 12px 7px 30px;font-size:12px"><option value="15">'+T("samp15")+'</option><option value="30" selected>'+T("samp30")+'</option><option value="60">'+T("samp60")+'</option><option value="all">'+T("sampAll")+'</option></select>'+
+    (isMask?'<a href="'+esc(url)+'" target="_blank" rel="noopener" style="font-size:11.5px;font-weight:700;color:var(--acc)">'+T("copysub")+'</a>':'<button class="btn sm ghost" data-a="csubs" style="min-height:34px">'+T("copysub")+'</button>')+
     '<span class="hint dim" style="align-self:center">'+T("probeNote")+'</span></div>'+
+    '<div class="fchips" id="fcf'+idx+'">'+
+    '<button class="fchip on" data-f="all" id="fca'+idx+'">'+T("fAll")+'<span class="fn"></span></button>'+
+    '<button class="fchip" data-f="ok" id="fco'+idx+'">'+T("fLive")+'<span class="fn"></span></button>'+
+    '<button class="fchip" data-f="dead" id="fcd'+idx+'">'+T("fDead")+'<span class="fn"></span></button>'+
+    '<button class="fchip" data-f="idle" id="fci'+idx+'">'+T("fUn")+'<span class="fn"></span></button></div>'+
+    '<div class="rbar" id="rb'+idx+'" style="margin:8px 0">'+
+    '<span class="rcnt" id="rbn'+idx+'"></span>'+
+    '<button class="btn sm primary" data-a="top10" id="rbt'+idx+'"><span>'+T("copy10")+'</span></button>'+
+    '<button class="btn sm ghost" data-a="showall" style="min-height:34px">'+T("showAll")+'</button>'+
+    '<button class="rlink" data-a="copyall">'+T("copyAllTxt")+'</button>'+
+    '<button class="rlink" id="rbhint'+idx+'" style="color:var(--mut)">'+T("resHint")+'</button></div>'+
     '<div class="prog" id="sp'+idx+'"><div class="ptrack"><div class="pfill" id="sf'+idx+'"></div></div>'+
-    '<div class="plbl"><span id="sx'+idx+'">'+T("ready")+'</span><span id="spct'+idx+'">۰٪</span></div></div>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">'+
-    '<button class="btn sm" data-a="cplive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>'+T("copyLive")+'</span></button>'+
-    '<button class="btn sm" data-a="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>'+T("shareApp")+'</span></button>'+
-    '</div>'+
+    '<div class="plbl"><span id="sx'+idx+'">'+T("ready")+'</span><span id="spct'+idx+'">'+faNum(0)+''+(LANG==="fa"?"٪":"%")+'</span></div></div>'+
     '<div id="cfl'+idx+'"></div>';
   body.appendChild(wrap);
   var list=wrap.querySelector("#cfl"+idx);
@@ -773,14 +996,35 @@ function renderSubBody(idx,eps){
     wrap.appendChild(mo);
   }
   wrap.querySelector('[data-a="testall"]').onclick=function(){probeSub(idx,S.sub[S.subs[idx]]);};
-  wrap.querySelector('[data-a="cplive"]').onclick=function(){
-    var live=S.sub[S.subs[idx]].eps.filter(function(e){return e.status==="ok";});
+  wrap.querySelector('[data-a="top10"]').onclick=function(){
+    var live=S.sub[url].eps.filter(function(e){return e.status==="ok";}).sort(function(a,b){return a.ms-b.ms;});
+    copyLinks(live.slice(0,10).map(function(e){return e.link;}));
+  };
+  wrap.querySelector('[data-a="showall"]').onclick=function(){showModal(S.sub[url].eps.filter(function(e){return e.status==="ok";}).map(function(e){return{host:e.ep.h,port:e.ep.p,proto:e.ep.pr,link:e.link,ms:e.ms||0,sub:url};}),url);};
+  wrap.querySelector('[data-a="copyall"]').onclick=function(){
+    var live=S.sub[url].eps.filter(function(e){return e.status==="ok";});
     copyLinks(live.map(function(e){return e.link;}));
   };
-  wrap.querySelector('[data-a="share"]').onclick=function(){
-    var live=S.sub[S.subs[idx]].eps.filter(function(e){return e.status==="ok";}).sort(function(a,b){return a.ms-b.ms;});
-    shareLinks(live.length?live.map(function(e){return e.link;}):S.sub[S.subs[idx]].eps.map(function(e){return e.link;}));
-  };
+  wrap.querySelector('[data-a="csubs"]').onclick=function(){copySubUrl(url);};
+  var hint=wrap.querySelector("#rbhint"+idx);
+  hint.onclick=function(){hint.style.display="none";localStorage.setItem("v2cfg_resHint","1");};
+  if(localStorage.getItem("v2cfg_resHint")==="1")hint.style.display="none";
+  /* filter chips */
+  var fchips=wrap.querySelectorAll(".fchip");
+  function applyFilter(f){
+    list.querySelectorAll(".crow").forEach(function(r){
+      var st=r.querySelector(".dotst").className.indexOf(" ok")>=0?"ok":
+        r.querySelector(".dotst").className.indexOf(" fail")>=0?"dead":"idle";
+      var show=(f==="all")||(f==="ok"&&st==="ok")||(f==="dead"&&st==="dead")||(f==="idle"&&st==="idle");
+      r.style.display=show?"":"none";
+    });
+  }
+  fchips.forEach(function(c){c.onclick=function(){
+    fchips.forEach(function(x){x.classList.remove("on");});
+    c.classList.add("on");applyFilter(c.dataset.f);
+  };});
+  window._filterHooks=window._filterHooks||{};
+  window._filterHooks[idx]={applyFilter:applyFilter};
 }
 function makeRow(e){
   var r=document.createElement("div");r.className="crow";r.dataset.k=e.key;
@@ -798,10 +1042,13 @@ function makeRow(e){
 function setRowStatus(r,e){
   if(!r)return;
   var dot=r.querySelector(".dotst"),ping=r.querySelector(".ping");
+  var prev=dot.dataset.p||"";
   dot.className="dotst "+(e.status==="ok"?"ok":e.status==="test"?"test":e.status==="dead"?"fail":"");
-  ping.style.visibility=e.status==="ok"?"visible":"hidden";
+  dot.dataset.p=e.status;
+  if(e.status==="ok"&&prev!=="ok"&&prev!=="")dot.classList.add("pulse");
+  ping.style.visibility=e.status==="ok"?"visible":(e.status==="na"?"visible":"hidden");
   if(e.status==="ok")ping.textContent=e.ms+" ms";
-  if(e.status==="na"){ping.style.visibility="visible";ping.textContent=T("na");}
+  if(e.status==="na")ping.textContent=T("na");
   r.classList.toggle("live",e.status==="ok");
 }
 function refreshRow(e){
@@ -834,9 +1081,24 @@ function probeSub(idx,d){
   var val=selEl?selEl.value:"30";
   var isAll=val==="all";
   var eps=d.eps;
+  /* auto-load eps if this sub was never fetched (header Test button path) */
+  if(!eps.length){
+    var dd=S.sub[url];
+    if(dd&&dd.lines&&dd.lines.length){eps=dd.eps;if(!renderedSub[idx]){renderedSub[idx]=true;renderSubBody(idx,eps);}}
+    else{
+      fetchLines(url,function(err){
+        if(err)return;
+        var nd=S.sub[url];
+        if(!renderedSub[idx]){renderedSub[idx]=true;renderSubBody(idx,nd.eps);}
+        probeSub(idx,nd);
+      });
+      return;
+    }
+  }
   var pick=isAll?eps:eps.slice(0,Math.min(parseInt(val,10)||30,eps.length));
   if(!pick.length)return;
   var progEl=$("sp"+idx);if(progEl)progEl.classList.add("on");
+  var top10btn=$("rbt"+idx);if(top10btn)setBeacon(top10btn);
   if($("sx"+idx))$("sx"+idx).textContent=T("pinging",{n:pick.length});
   var doneN=0;
   pick.forEach(function(e){e.status="test";refreshRow(e);});
@@ -845,52 +1107,118 @@ function probeSub(idx,d){
       doneN++;
       var pct=Math.round(doneN/pick.length*100);
       if($("sf"+idx))$("sf"+idx).style.width=pct+"%";
-      if($("spct"+idx))$("spct"+idx).textContent=faNum(pct)+"٪";
+      if($("spct"+idx))$("spct"+idx).textContent=faNum(pct)+(LANG==="fa"?"٪":"%");
+      updateFilterCounts(idx);
     },
     function(){
       var live=pick.filter(function(e){return e.status==="ok";}).sort(function(a,b){return a.ms-b.ms;});
       var pool=live.map(function(e){return{host:e.ep.h,port:e.ep.p,proto:e.ep.pr,link:e.link,ms:e.ms,sub:url};});
       mergeLive(pool);
       if($("sx"+idx))$("sx"+idx).textContent=T("done");
+      var sf=$("sf"+idx);if(sf)sf.classList.add("fin");
       var st=chipEl(idx);
       st.className="chip ok";st.textContent=T("sublive",{n:live.length,m:eps.length});
       $("sub"+idx).classList.add("live");
-      if(pool.length)showModal(pool,url);
-      else toast(T("noLive"));
+      /* results bar instead of auto modal */
+      var rb=$("rb"+idx);
+      if(rb){rb.classList.add("on");
+        $("rbn"+idx).textContent=T("sublive",{n:live.length,m:eps.length});
+      }
+      updateFilterCounts(idx);
+      setBeacon($("rbt"+idx));
+      saveMySelections(pool);
+      /* reflect final statuses on any pre-existing rows (test-all + re-test paths) */
+      pick.forEach(function(x){refreshRow(x);});
+      if(!pool.length)toast(T("noLive"),true);
     }
   );
 }
-/* ===== modal ===== */
+function updateFilterCounts(idx){
+  var eps=(S.sub[S.subs[idx]]||{eps:[]}).eps;
+  var c={ok:0,dead:0,idle:0};
+  eps.forEach(function(e){if(e.status==="ok")c.ok++;else if(e.status==="dead")c.dead++;else c.idle++;});
+  var set=function(id,v){var el=$(id);if(el)el.querySelector(".fn").textContent=faNum(v);};
+  set("fca"+idx,eps.length);set("fco"+idx,c.ok);set("fcd"+idx,c.dead);set("fci"+idx,c.idle);
+}
+/* ===== modal (real dialog: role, focus trap, ESC, close animation; waves M+1) ===== */
+var _lastFocus=null;
 function showModal(pool,url){
-  S.modalPool=pool.slice().sort(function(a,b){return a.ms-b.ms;});
+  S.modalPool=pool.slice().sort(function(a,b){return (a.ms||9999)-(b.ms||9999);});
   var box=$("mRows");box.innerHTML="";
-  S.modalPool.slice(0,40).forEach(function(x,i){
-    var r=document.createElement("div");r.className="mrow";
+  var N=Math.min(S.modalPool.length,40);
+  for(var i=0;i<N;i++){
+    var x=S.modalPool[i];
+    var r=document.createElement("div");r.className="mrow";r.dataset.pi=i;
     r.innerHTML='<span class="rank">'+faNum(i+1)+'</span>'+
       '<div class="grow"><div class="host">'+esc(x.host)+':'+x.port+'</div>'+
       '<div class="pm"><span class="chip mut" style="font-size:10px;padding:0 7px">'+esc(x.proto)+'</span></div></div>'+
-      '<span class="ping">'+x.ms+' ms</span>'+
-      '<input type="checkbox" data-x checked title="">';
+      '<span class="ping">'+(x.ms!=null?x.ms+' ms':'')+'</span>'+
+      '<input type="checkbox" data-x '+(i<10?"checked":"")+' title="">';
     r.onclick=function(ev){if(ev.target.tagName!=="INPUT")copyLinks([x.link]);};
     r.querySelector("input").onchange=function(){if(this.checked)S.sel.add(x.link);else S.sel.delete(x.link);};
     box.appendChild(r);
-  });
-  $("modal").classList.add("on");
+  }
+  _lastFocus=document.activeElement;
+  var m=$("modal");
+  m.classList.add("on");
+  var mc=$("mcard");mc.setAttribute("role","dialog");mc.setAttribute("aria-modal","true");mc.removeAttribute("closing");
+  var first=mc.querySelector("input");if(first)first.focus();
   renderProxy();
 }
-$("mClose").onclick=$("mX").onclick=function(){$("modal").classList.remove("on");};
-$("modal").onclick=function(ev){if(ev.target===this)this.classList.remove("on");};
-$("mCopyTop").onclick=function(){copyLinks(S.modalPool.slice(0,10).map(function(x){return x.link;}));};
-$("mCopyAll").onclick=function(){copyLinks(S.modalPool.map(function(x){return x.link;}));};
-$("mShare").onclick=function(){shareLinks(S.modalPool.slice(0,10).map(function(x){return x.link;}));};
-/* ===== TEST ALL ===== */
+function closeModal(){
+  var m=$("modal"),mc=$("mcard");
+  if(!m.classList.contains("on"))return;
+  mc.classList.add("closing");
+  setTimeout(function(){
+    m.classList.remove("on");mc.classList.remove("closing");
+    if(_lastFocus)_lastFocus.focus();
+  },200);
+}
+$("mX").onclick=function(){closeModal();};
+$("modal").addEventListener("click",function(ev){if(ev.target===this)closeModal();});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"&&$("modal").classList.contains("on"))closeModal();
+  /* focus trap */
+  if(ev.key==="Tab"&&$("modal").classList.contains("on")){
+    var mc=$("mcard"),f=mc.querySelectorAll('button,input,[tabindex]:not([tabindex="-1"])');
+    if(!f.length)return;
+    var first=f[0],last=f[f.length-1];
+    if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus();}
+    else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus();}
+  }
+});
+$("mCopyTop").onclick=function(){
+  var links=[];
+  document.querySelectorAll("#mRows .mrow input:checked").forEach(function(cb){
+    var i=parseInt(cb.closest(".mrow").dataset.pi,10);
+    if(!isNaN(i)&&S.modalPool[i])links.push(S.modalPool[i].link);
+  });
+  if(!links.length)links=S.modalPool.slice(0,10).map(function(x){return x.link;});
+  copyLinks(links);
+};
+$("mAll2").onclick=function(){copyLinks(S.modalPool.map(function(x){return x.link;}));};
+$("mSelAll").onclick=function(){
+  var ins=document.querySelectorAll("#mRows .mrow input");
+  if(!ins.length)return;
+  var allChecked=true;ins.forEach(function(cb){if(!cb.checked)allChecked=false;});
+  ins.forEach(function(cb){
+    cb.checked=!allChecked;
+    if(!allChecked){
+      var i=parseInt(cb.closest(".mrow").dataset.pi,10);
+      if(!isNaN(i)&&S.modalPool[i])S.sel.add(S.modalPool[i].link);
+    }else{
+      var j=parseInt(cb.closest(".mrow").dataset.pi,10);
+      if(!isNaN(j)&&S.modalPool[j])S.sel.delete(S.modalPool[j].link);
+    }
+  });
+};
+/* ===== TEST ALL (wave M: small ghost link, progress rides the top boot bar, results land in each sub's bar) ===== */
 $("runAll").onclick=function(){
-  var btn=$("runAll");btn.disabled=true;
-  $("allProg").classList.add("on");
-  var i=0,finDone=0,finTotal=0;
-  $("allTxt").textContent=T("ready");
-  function tick(pct){pct=Math.min(100,Math.max(0,Math.round(pct)));
-    $("allFill").style.width=pct+"%";$("allPct").textContent=faNum(pct)+"٪";}
+  var btn=$("runAll");btn.disabled=true;btn.textContent=T("pinging",{n:S.subs.length});
+  var bar=$("bootBar"),fill=$("bootFill");
+  fill.style.transition="width .3s";
+  var i=0,finDone=0;
+  function tick(pct){pct=Math.min(100,Math.max(0,Math.round(pct)));fill.style.width=pct+"%";}
   function next(){
     if(i>=S.subs.length){finishAll();return;}
     var url=S.subs[i];i++;
@@ -902,7 +1230,7 @@ $("runAll").onclick=function(){
       if(!pick.length){finDone++;tick(finDone/S.subs.length*100);return setTimeout(next,60);}
       if(!renderedSub[i-1]){renderedSub[i-1]=true;renderSubBody(i-1,d.eps);}
       pick.forEach(function(e){e.status="test";});
-      finTotal=pick.length;
+      var finTotal=pick.length;
       probeBatch(pick,
         function(e,done){tick((finDone+done)/S.subs.length*100);},
         function(){
@@ -911,20 +1239,121 @@ $("runAll").onclick=function(){
           var st=chipEl(i-1);
           if(live.length){st.className="chip ok";st.textContent=T("sublive",{n:live.length,m:d.eps.length});}
           $("sub"+(i-1)).classList.add("live");
+          var rb=$("rb"+(i-1));
+          if(rb&&live.length){rb.classList.add("on");$("rbn"+(i-1)).textContent=T("sublive",{n:live.length,m:d.eps.length});updateFilterCounts(i-1);}
+          saveMySelections(live.map(function(e){return{host:e.ep.h,port:e.ep.p,proto:e.ep.pr,link:e.link,ms:e.ms,sub:url};}));
           finDone++;tick(finDone/S.subs.length*100);
           setTimeout(next,70);
         });
     });
   }
   function finishAll(){
-    $("allTxt").textContent=T("done");
-    btn.disabled=false;
-    if(S.modalPool.length)showModal(S.modalPool,null);
-    else toast(T("noLiveAll"));
+    bar.classList.add("fin");
+    setTimeout(function(){bar.classList.remove("fin");fill.style.width="0%";fill.style.transition="width .2s";},1400);
+    btn.disabled=false;btn.textContent=T("s3");
+    setBeacon(null);
+    if(S.modalPool.length){toast("<b>"+T("sublive",{n:S.modalPool.length,m:S.modalPool.length})+"</b> — "+T("resHint"));}
+    else toast(T("noLiveAll"),true);
   }
   next();
 };
-/* ===== apps (OS-tagged links: filter affects both cards AND their links) ===== */
+/* ===== my configs (wave 4: favorites ∪ new, persisted, deduped — "copy with previous") ===== */
+function myStore(){try{return JSON.parse(localStorage.getItem("v2cfg_my")||"[]");}catch(e){return[];}}
+function saveMySelections(pool){
+  var arr=myStore(),seen={},t=Date.now();
+  arr.forEach(function(x){seen[x.link]=1;});
+  pool.forEach(function(x){if(x&&x.link)seen[x.link]=1;});
+  var merged=arr.slice();
+  pool.forEach(function(x){
+    if(x&&x.link){
+      var i=merged.findIndex(function(m){return m.link===x.link;});
+      if(i>=0)merged[i]={link:x.link,host:x.host,port:x.port,ms:x.ms||0,ts:t};
+      else merged.push({link:x.link,host:x.host,port:x.port,ms:x.ms||0,ts:t});
+    }
+  });
+  localStorage.setItem("v2cfg_my",JSON.stringify(merged));
+  refreshMyConfigUI();
+}
+function refreshMyConfigUI(){
+  var arr=myStore(),n=arr.length;
+  var b1=$("myCopy"),cnt=$("myCnt");
+  if(b1){b1.disabled=!n;
+    var sp=b1.querySelector("span");if(sp)sp.textContent=T("mycopy");
+  }
+  if(cnt)cnt.textContent=n?T("mycnt",{n:faNum(n)}):"";
+}
+function copyWithPrevious(){
+  var arr=myStore(),seen={},out=[];
+  arr.forEach(function(x){if(!seen[x.link]){seen[x.link]=1;out.push(x.link);}});
+  if(!out.length){toast(T("copyHint"),true);return;}
+  copyText(out.join("\n"));
+  toast("<b>"+T("copyWith",{n:faNum(out.length)})+"</b> — "+T("myhint"));
+}
+$("myCopy").onclick=copyWithPrevious;
+/* ===== stat strip (wave 3: live numbers from subs.json, not hardcoded) ===== */
+function renderStatStrip(){
+  var box=$("statStrip");if(!box)return;
+  var total=0,srcs=new Set(),protos=new Set();
+  (S.meta||[]).forEach(function(m){
+    total+=m.config_count||0;
+    if(m.url&&m.url_present)srcs.add(m.url);
+    (m.protocols||[]).forEach(function(p){protos.add(p);});
+  });
+  box.innerHTML=
+    '<div class="scard"><b>'+faNum(total)+'</b><span>'+T("statCfgs")+'</span></div>'+
+    '<div class="scard"><b>'+faNum(srcs.size)+'</b><span>'+T("statSrcs")+'</span></div>'+
+    '<div class="scard"><b>'+faNum(protos.size)+'</b><span>'+T("statProto")+': '+[...protos].slice(0,4).join(" / ")+'</span></div>';
+  /* hero compact stat line */
+  var h=document.querySelector(".hero .hsteps");
+  if(h&&!document.getElementById("heroStatLine")){
+    var line=document.createElement("span");
+    line.className="st";line.id="heroStatLine";
+    line.innerHTML='<b>≈</b><span>'+T("heroStat",{n:faNum(total),s:faNum(srcs.size)})+'</span>';
+    h.appendChild(line);
+  }
+}
+/* ===== device detection (wave 3) ===== */
+function detectOS(){
+  var ua=navigator.userAgent;
+  if(/android/i.test(ua))return"android";
+  if(/iphone|ipad|ipod/i.test(ua))return"ios";
+  if(/mac/i.test(ua))return"mac";
+  if(/windows/i.test(ua))return"windows";
+  if(/linux/i.test(ua))return"linux";
+  return null;
+}
+function setupDeviceChips(){
+  var row=$("devRow");if(!row)return;
+  var auto=detectOS();
+  var recs={android:"Hiddify",ios:"V2rayBox",windows:"v2rayN",mac:"v2rayN",linux:"mihomo (Clash Meta)"};
+  row.querySelectorAll(".devb").forEach(function(b){
+    b.onclick=function(){
+      row.querySelectorAll(".devb").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      showDevRec(b.dataset.dev);
+    };
+  });
+  if(auto){
+    var ab=row.querySelector('[data-dev="'+auto+'"]');
+    if(ab){ab.classList.add("on");showDevRec(auto);}
+  }
+}
+function showDevRec(dev){
+  var wrap=$("devRec"),card=$("devCard");
+  if(!wrap||!card)return;
+  var recs={android:"Hiddify",ios:"V2rayBox",windows:"v2rayN",mac:"v2rayN",linux:"mihomo (Clash Meta)"};
+  var name=recs[dev];
+  var h=HELP.filter(function(x){return name.indexOf(x.n)>=0||x.n.indexOf(name)>=0;})[0];
+  if(!h)h=HELP[0];
+  wrap.style.display="block";
+  card.innerHTML=
+    '<div class="hh"><span class="hic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+h.i+'</svg></span>'+
+    '<b>'+esc(h.n)+'</b><span class="pillp">'+esc(h.os)+'</span></div>'+
+    '<div class="hrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;color:var(--faint)"><path d="M12 3v12M8 11l4 4 4-4M4 21h16"/></svg><span class="hl">'+T("hInstall")+'</span><span>'+esc(h.install)+'</span></div>'+
+    '<div class="hrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;color:var(--faint)"><path d="M21 12H7M11 8l-4 4 4 4M3 4v16"/></svg><span class="hl">'+T("hImport")+'</span><span><span class="k">'+esc(h.import)+'</span></span></div>'+
+    '<div class="hrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;color:var(--faint)"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg><span class="hl">'+T("hTest")+'</span><span>'+esc(h.test)+'</span></div>';
+}
+/* ===== apps (wave 3: auto-detect + recommended badge, Telegram card out) ===== */
 var APPS=[
  {n:"v2rayN",os:["windows","mac"],d:"Windows & macOS · VLESS/VMess/Trojan/SS/SSR · internal sub & ping",
   a:[["Win 64 exe","https://github.com/2dust/v2rayN/releases/latest/download/v2rayN-windows-64.zip",1,["windows"]],
@@ -960,28 +1389,29 @@ var APPS=[
      ["Mihomo Party (GUI)","https://github.com/mihomo-party/app/releases/latest",0,null]],
   use:"yaml proxies + share links"},
  {n:"sing-box",os:["android","ios","windows","mac","linux"],d:"Modern core · all protocols · light",
-  a:[["Releases (all OS)","https://github.com/SagerNet/sing-box/releases/latest",1,null],
-     ["Site","https://sing-box.sagernet.org/",0,null]],
-  use:"JSON outbounds from the guide + profile"},
- {n:"Telegram",os:["android","ios","windows","mac","linux"],d:"For proxy use, see the “TG proxy” tab",
-  a:[["Official downloads","https://telegram.org/downloads",1,null]],
-  use:"Settings → Connections → Proxy → Socks5"}
-];
+ a:[["Releases (all OS)","https://github.com/SagerNet/sing-box/releases/latest",1,null],
+    ["Site","https://sing-box.sagernet.org/",0,null]],
+ use:"JSON outbounds from the guide + profile"}
+ ];
 var OSNAMES={android:"Android",ios:"iOS",windows:"Windows",mac:"macOS",linux:"Linux"};
 function renderApps(){
   var g=$("appsGrid");g.innerHTML="";
+  var auto=detectOS();
   var selOs=(document.querySelector("#osRow .osb.on")||{}).dataset?document.querySelector("#osRow .osb.on").dataset.os:"all";
+  if(selOs==="all"&&auto){selOs=auto;document.querySelectorAll("#osRow .osb").forEach(function(x){x.classList.toggle("on",x.dataset.os===auto);});}
   APPS.forEach(function(a,ai){
     var showCard=(selOs==="all")||(a.os.indexOf(selOs)>=0);
     if(!showCard)return;
     var card=document.createElement("div");card.className="app";card.style.setProperty("--i",ai%8);
+    var rec=(auto&&a.os.indexOf(auto)>=0&&APPS.filter(function(x){return x.os.indexOf(auto)>=0;}).indexOf(a)===0);
     var pills=a.os.map(function(o){
       return '<span class="pillp'+(selOs===o?" hl":"")+'">'+OSNAMES[o]+'</span>';
     }).join("");
     var links=a.a.filter(function(u){return u[3]===null||selOs==="all"||u[3].indexOf(selOs)>=0;});
     card.innerHTML=
-      '<div class="ah"><span class="aic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span>'+
+      '<div class="ah"><span class="aic" style="background:linear-gradient(135deg,var(--acc),#4f46e5);color:#fff;font-weight:900;font-size:15px">'+esc(a.n.charAt(0).toUpperCase())+'</span>'+
       '<div><h4>'+esc(a.n)+'</h4></div></div>'+
+      (rec?'<div class="rec">★ '+T("recFor")+'</div>':'')+
       '<div style="display:flex;gap:5px;flex-wrap:wrap;margin:0 0 7px">'+pills+'</div>'+
       '<div class="d">'+esc(a.d)+'</div>'+
       '<div class="use">'+esc(a.use)+'</div>'+
@@ -1054,26 +1484,50 @@ function renderHelp(){
 /* ===== proxy ===== */
 function renderProxy(){
   var box=$("proxyList");
-  var pool=S.modalPool.slice().sort(function(a,b){return a.ms-b.ms;}).slice(0,8);
-  if(!pool.length){box.innerHTML='<p class="hint">'+T("proxyHint")+'</p>';return;}
+  var pool=S.modalPool.slice().sort(function(a,b){return (a.ms||9999)-(b.ms||9999);}).slice(0,8);
+  var empty=$("proxyEmpty"),tgBlock=$("tgBlock");
+  if(!pool.length){
+    box.innerHTML="";
+    if(empty)empty.style.display="block";
+    if(tgBlock)tgBlock.style.display="none";
+    return;
+  }
+  if(empty)empty.style.display="none";
   box.innerHTML="";
   pool.forEach(function(x,i){
     var c=document.createElement("div");c.className="pcard live";c.style.animationDelay=(i*60)+"ms";
+    var tgText="Type: Socks5\nServer: 127.0.0.1\nPort: 1080\nUsername: —\nPassword: —\n(via Hiddify/v2rayN with "+x.host+":"+x.port+")";
     c.innerHTML=
       '<div><div class="host mono" style="text-align:right;font-size:12.5px;font-weight:800">'+esc(x.host)+':'+x.port+'</div>'+
       '<div class="pm"><span class="chip ok" style="font-size:10px;padding:0 8px">'+T("liveok")+" · "+x.ms+' ms</span> <span class="hint dim">'+esc(x.proto)+'</span></div></div>'+
       '<div class="acts">'+
-      '<button class="btn sm" data-copy="'+esc(x.link)+'">'+(LANG==="fa"?"کپی کانفیگ":"Copy config")+'</button>'+
-      '<button class="btn sm gold" data-tg="'+esc(x.link)+'">'+(LANG==="fa"?"کپی تنظیمات تلگرام":"Copy TG settings")+'</button>'+
-      '<button class="btn sm" data-open="1">'+(LANG==="fa"?"باز کردن تلگرام":"Open Telegram")+'</button></div>';
+      '<button class="btn sm" data-copy="'+esc(x.link)+'">'+T("cpcfg")+'</button>'+
+      '<button class="btn sm gold" data-tg="'+esc(x.link)+'">'+T("cptg")+'</button></div>';
     c.querySelector("[data-copy]").onclick=function(){copyLinks([x.link]);};
     c.querySelector("[data-tg]").onclick=function(){
-      copyText("Type: Socks5\nServer: 127.0.0.1\nPort: 1080\nUsername: —\nPassword: —\n(via Hiddify/v2rayN with "+x.host+":"+x.port+")");
+      copyText(tgText);
+      if(tgBlock){tgBlock.style.display="block";$("tgBlockPre").textContent=tgText;}
     };
-    c.querySelector("[data-open]").onclick=function(){openTg();};
     box.appendChild(c);
   });
+  /* visible Socks5 block with copy button */
+  if(tgBlock){
+    var best=pool[0];
+    $("tgBlockPre").textContent="Type: Socks5\nServer: 127.0.0.1\nPort: 1080\nUsername: —\nPassword: —\n(via Hiddify/v2rayN with "+best.host+":"+best.port+")";
+  }
 }
+$("tgBlockCopy").onclick=function(){copyText($("tgBlockPre").textContent);};
+$("quickTest").onclick=function(){
+  var i=0;
+  while(i<S.subs.length&&isMasked(S.subs[i]))i++;
+  if(i<S.subs.length){
+    $("sec-proxy").style.display="none";
+    document.querySelectorAll(".bnav button").forEach(function(x){x.classList.remove("on");});
+    document.querySelector('.bnav button[data-g="home"]').classList.add("on");
+    $("sec-home").style.display="block";window.scrollTo(0,0);
+    testSub(i);
+  }else toast(T("copyHint"),true);
+};
 function openTg(){
   var isMobile=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   window.open(isMobile?"tg://":"https://telegram.org","_blank","noopener");
@@ -1081,11 +1535,11 @@ function openTg(){
     toast(LANG==="fa"?T("tg"):"Telegram not installed? Get it: <b><a href='https://telegram.org/downloads' style='color:var(--acc2)'>telegram.org</a></b>");
   },1200);
 }
-/* ===== about (real interests from the owner's GitHub) ===== */
+/* ===== about (wave 3: SkyDencer only, clean name) ===== */
 var PROFILE={
-  name:"Dexster · SkyDencer",
-  tg:"skydencer", // placeholder — real handle to be confirmed
-  gh:["https://github.com/SkyDencer","https://github.com/dexster"],
+  name:"SkyDencer",
+  tg:"skydencer",
+  gh:["https://github.com/SkyDencer"],
   interests:["i1","i2","i3","i4","i5","i6"]
 };
 function renderAbout(){
@@ -1119,6 +1573,9 @@ function loadFeed(){
   }).catch(function(){$("feedList").innerHTML='<p class="hint dim">'+T("f3")+'</p>';});
 }
 /* ===== go (all vars defined above this point) ===== */
+setupDeviceChips();
+refreshMyConfigUI();
+(function(){var b2=$("myCopy2");if(b2)b2.onclick=copyWithPrevious;})();
 boot();
 renderHelp();renderAbout();loadFeed();
 applyI18n();

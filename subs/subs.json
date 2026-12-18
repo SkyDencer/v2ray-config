@@ -200,5 +200,45 @@
       "vless",
       "wireguard"
     ]
+  },
+  {
+    "name": "Sub 12 BarryFar",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/refs/heads/main/Sub12.txt",
+    "url_present": true,
+    "kind": "public-github-sub",
+    "config_count": 500,
+    "protocols": [
+      "vless"
+    ]
+  },
+  {
+    "name": "Sub 13 BarryFar",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/refs/heads/main/Sub13.txt",
+    "url_present": true,
+    "kind": "public-github-sub",
+    "config_count": 500,
+    "protocols": [
+      "vless"
+    ]
+  },
+  {
+    "name": "Sub 14 BarryFar",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/refs/heads/main/Sub14.txt",
+    "url_present": true,
+    "kind": "public-github-sub",
+    "config_count": 500,
+    "protocols": [
+      "vless"
+    ]
+  },
+  {
+    "name": "Sub 15 BarryFar",
+    "url": "https://raw.githubusercontent.com/barry-far/V2ray-Config/refs/heads/main/Sub15.txt",
+    "url_present": true,
+    "kind": "public-github-sub",
+    "config_count": 500,
+    "protocols": [
+      "vless"
+    ]
   }
 ]
