@@ -651,7 +651,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function faNum(n){return String(n).toLocaleString(LANG==="fa"?"fa-IR":"en");}
 function isMasked(u){return u.indexOf("TOKEN-MASKED")>=0;}
 var tOut;
-function toast(html,icon){var t=$("toast");t.innerHTML=(icon?'<span style="display:inline-block;width:16px;height:16px;margin-inline-end:7px;color:var(--gold)">⚠</span>':"")+html;t.classList.add("on");clearTimeout(tOut);tOut=setTimeout(function(){t.classList.remove("on");},7000);}
+function toast(html,icon){var t=$("toast");t.innerHTML=(icon?'<span style="display:inline-block;width:16px;height:16px;margin-inline-end:7px;color:var(--gold)">⚠</span>':"")+html;t.classList.add("on");clearTimeout(tOut);tOut=setTimeout(function(){t.classList.remove("on");},3000);}
 /* ===== beacon system (wave M): exactly one glowing element ===== */
 var _beaconEl=null;
 function setBeacon(el){
@@ -979,6 +979,7 @@ function renderSubBody(idx,eps){
     '<div class="rbar" id="rb'+idx+'" style="margin:8px 0">'+
     '<span class="rcnt" id="rbn'+idx+'"></span>'+
     '<button class="btn sm primary" data-a="top10" id="rbt'+idx+'"><span>'+T("copy10")+'</span></button>'+
+    '<button class="btn sm gold" data-a="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button>'+
     '<button class="btn sm ghost" data-a="showall" style="min-height:34px">'+T("showAll")+'</button>'+
     '<button class="rlink" data-a="copyall">'+T("copyAllTxt")+'</button>'+
     '<button class="rlink" id="rbhint'+idx+'" style="color:var(--mut)">'+T("resHint")+'</button></div>'+
@@ -1004,6 +1005,10 @@ function renderSubBody(idx,eps){
   wrap.querySelector('[data-a="copyall"]').onclick=function(){
     var live=S.sub[url].eps.filter(function(e){return e.status==="ok";});
     copyLinks(live.map(function(e){return e.link;}));
+  };
+  wrap.querySelector('[data-a="share"]').onclick=function(){
+    var live=S.sub[url].eps.filter(function(e){return e.status==="ok";}).sort(function(a,b){return (a.ms||9999)-(b.ms||9999);});
+    shareLinks(live.map(function(e){return e.link;}));
   };
   wrap.querySelector('[data-a="csubs"]').onclick=function(){copySubUrl(url);};
   var hint=wrap.querySelector("#rbhint"+idx);

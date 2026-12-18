@@ -26,16 +26,6 @@
     ]
   },
   {
-    "name": "sub webkardo",
-    "url": "https://api.atrvatam.com/api-get/[TOKEN-MASKED-full-URL-in-local-copy]",
-    "url_present": true,
-    "kind": "api-subscription",
-    "config_count": 22,
-    "protocols": [
-      "trojan"
-    ]
-  },
-  {
     "name": "banger",
     "url": "",
     "url_present": false,
@@ -46,16 +36,6 @@
       "shadowsocks",
       "trojan",
       "vless"
-    ]
-  },
-  {
-    "name": "Vip Gold",
-    "url": "https://api.atrvatam.com/api-get/[TOKEN-MASKED-full-URL-in-local-copy]",
-    "url_present": true,
-    "kind": "api-subscription",
-    "config_count": 22,
-    "protocols": [
-      "trojan"
     ]
   },
   {

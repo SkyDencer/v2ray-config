@@ -1,5 +1,3 @@
-https://api.atrvatam.com/api-get/[TOKEN-MASKED-full-URL-in-local-copy]
-https://api.atrvatam.com/api-get/[TOKEN-MASKED-full-URL-in-local-copy]
 https://raw.githubusercontent.com/barry-far/V2ray-Config/refs/heads/main/Sub1.txt
 https://raw.githubusercontent.com/barry-far/V2ray-Config/refs/heads/main/Sub2.txt
 https://raw.githubusercontent.com/barry-far/V2ray-Config/refs/heads/main/Sub3.txt
