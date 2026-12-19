@@ -63,6 +63,8 @@ button{font-family:inherit}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:9px;padding:2px 10px;font-size:11px;font-weight:800;line-height:1.9}
 .chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
 .chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.ok .dot{animation:chipPulse 1.2s var(--ease) infinite}
+@keyframes chipPulse{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--ok-soft)}50%{opacity:.5;box-shadow:0 0 6px 2px var(--ok-soft)}}
 .chip.acc{background:var(--acc-soft);color:var(--acc)}
 .chip.gold{background:var(--gold-soft);color:var(--gold)}
 .chip.mut{background:var(--line2);color:var(--mut)}
@@ -87,8 +89,12 @@ main{max-width:820px;margin:0 auto;padding:14px 14px 140px;position:relative;z-i
   border:1px solid var(--line2);border-radius:10px;padding:5px 11px;background:var(--card2)}
 .hero .st b{color:var(--acc);font-size:12px}
 .hero .hcta{margin-top:13px}
-.hero .hx{position:absolute;left:10px;top:10px}
-@media (max-width:480px){.hero .hg{grid-template-columns:1fr}.hero .hic{display:none}}
+.hero .hx{position:absolute;left:10px;top:10px;z-index:2}
+@media (max-width:480px){.hero .hg{grid-template-columns:1fr}.hero .hic{display:none}.hero .hx{top:auto;bottom:10px}}
+/* hero glow ring */
+.hero{position:relative}
+.hero::after{content:"";position:absolute;inset:-1px;border-radius:19px;pointer-events:none;
+  border:2px solid var(--acc);opacity:.25;box-shadow:0 0 20px var(--acc-soft),inset 0 0 20px var(--acc-soft)}
 /* ===== buttons ===== */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);
   background:var(--card2);color:var(--ink);border-radius:12px;padding:10px 16px;font-size:13.5px;font-weight:700;
@@ -980,7 +986,7 @@ function renderSubBody(idx,eps){
     '<button class="fchip" data-f="idle" id="fci'+idx+'">'+T("fUn")+'<span class="fn"></span></button></div>'+
     '<div class="rbar" id="rb'+idx+'" style="margin:8px 0">'+
     '<span class="rcnt" id="rbn'+idx+'"></span>'+
-    '<button class="btn sm primary" data-a="top10" id="rbt'+idx+'"><span>'+T("copy10")+'</span></button>'+
+    '<button class="btn sm primary" data-a="top10" id="rbt'+idx+'"><span>'+T("copy")+'</span></button>'+
     '<button class="btn sm gold" data-a="share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share</span></button>'+
     '<button class="btn sm ghost" data-a="showall" style="min-height:34px">'+T("showAll")+'</button>'+
     '<button class="rlink" data-a="copyall">'+T("copyAllTxt")+'</button>'+
@@ -998,10 +1004,13 @@ function renderSubBody(idx,eps){
     mo.onclick=function(){mo.remove();eps.slice(cap).forEach(function(e){list.appendChild(makeRow(e));});};
     wrap.appendChild(mo);
   }
-  wrap.querySelector('[data-a="testall"]').onclick=function(){probeSub(idx,S.sub[S.subs[idx]]);};
+  wrap.querySelector('[data-a="testall"]').onclick=function(){
+    var sv=$("samp"+idx);
+    testSub(idx, sv?sv.value:undefined);
+  };
   wrap.querySelector('[data-a="top10"]').onclick=function(){
-    var live=S.sub[url].eps.filter(function(e){return e.status==="ok";}).sort(function(a,b){return a.ms-b.ms;});
-    copyLinks(live.slice(0,10).map(function(e){return e.link;}));
+    var live=S.sub[url].eps.filter(function(e){return e.status==="ok";});
+    copyLinks(live.map(function(e){return e.link;}));
   };
   wrap.querySelector('[data-a="showall"]').onclick=function(){showModal(S.sub[url].eps.filter(function(e){return e.status==="ok";}).map(function(e){return{host:e.ep.h,port:e.ep.p,proto:e.ep.pr,link:e.link,ms:e.ms||0,sub:url};}),url);};
   wrap.querySelector('[data-a="copyall"]').onclick=function(){
@@ -1066,7 +1075,7 @@ function mergeLive(items){
   items.forEach(function(x){if(!seen[x.link]){seen[x.link]=1;S.modalPool.push(x);}});
 }
 /* ===== test ONE sub ===== */
-function testSub(idx){
+function testSub(idx, forceSample){
   var url=S.subs[idx];
   if(isMasked(url)){toast(T("maskedToast"));return;}
   $("sub"+idx).classList.add("open");
@@ -1074,7 +1083,7 @@ function testSub(idx){
   function go(){
     var dd=S.sub[url];
     if(!renderedSub[idx]){renderedSub[idx]=true;renderSubBody(idx,dd.eps);}
-    probeSub(idx,dd);
+    probeSub(idx,dd,forceSample);
   }
   if(d&&d.lines&&d.lines.length){go();return;}
   fetchLines(url,function(err){
@@ -1082,10 +1091,10 @@ function testSub(idx){
     go();
   });
 }
-function probeSub(idx,d){
+function probeSub(idx,d,forceSample){
   var url=S.subs[idx];
   var selEl=$("samp"+idx);
-  var val=selEl?selEl.value:"30";
+  var val=forceSample?String(forceSample):(selEl?selEl.value:"30");
   var isAll=val==="all";
   var eps=d.eps;
   /* auto-load eps if this sub was never fetched (header Test button path) */
